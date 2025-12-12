@@ -92,13 +92,18 @@ jobs:
 
           echo "pr_url=$PR_URL" >> $GITHUB_OUTPUT
 
-      - name: Approve and enable auto-merge
+      - name: Approve PR
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           # Approve with GITHUB_TOKEN (github-actions[bot] approves the PAT owner's PR)
           gh pr review "${{ steps.create_pr.outputs.pr_url }}" --approve
-          # Enable auto-merge
+
+      - name: Enable auto-merge
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PAT }}
+        run: |
+          # Use PAT for auto-merge so the merge event triggers subsequent workflows
           gh pr merge "${{ steps.create_pr.outputs.pr_url }}" --auto --squash
 
   # Job 2: Publish release (triggered when release PR is merged)
